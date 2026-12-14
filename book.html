@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملف إنجاز المعلمة الأولى – نادية الشبلية</title>
+<meta name="claude:search" content="كتاب إلكتروني تفاعلي تُقلَّب صفحاته لملف إنجاز المعلمة الأولى في المجال الثاني (الرياضيات والعلوم) للفصل الدراسي الأول. يقلّب القارئ الصفحات من اليمين إلى اليسار، ويقفز إلى أقسام الملف، ويكبّر أي صفحة لقراءتها. يشبه الكتب الرقمية مثل Heyzine وFlipbook.">
+<style>
+:root{--bg:#1e1b4b;--ink:#fff;--acc:#f59e0b;--soft:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Times New Roman",Times,serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:var(--soft);border:1px solid rgba(255,255,255,.25);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.22)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap;justify-content:space-between}
+header h1{font-size:20px;margin:0;font-weight:bold}
+header h1 span{color:var(--acc)}
+#secs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:thin}
+#secs button{flex:none;font-size:15px;min-height:38px;padding:0 12px}
+#secs i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px}
+</style>
+<header><a href="index.html" style="color:#fde68a;text-decoration:none;font-size:16px">→ العودة إلى الموقع</a><h1>ملف إنجاز <span>المعلمة الأولى</span> · نادية عبدالله الشبلية</h1><span id="cnt" aria-live="polite"></span></header>
+<nav id="secs" aria-label="أقسام الملف"></nav>
+
+<style>
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 12px;position:relative}
+#book{margin:auto}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.85}
+#fallback{display:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;width:100%}
+#fallback img{scroll-snap-align:center;height:78vh;flex:none;border-radius:4px}
+</style>
+<main><div id="load">جارٍ تجهيز الكتاب…</div><div id="book"></div><div id="fallback"></div></main>
+
+<style>
+footer{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px 16px 18px;flex-wrap:wrap}
+#zoom{position:fixed;inset:0;background:rgba(10,8,30,.96);display:none;flex-direction:column;z-index:9}
+#zoom .bar{display:flex;gap:10px;justify-content:space-between;padding:10px 14px}
+#zoom .sc{flex:1;overflow:auto}
+#zoom img{display:block;margin:0 auto;width:min(100%,1100px)}
+#zoom.big img{width:220%;max-width:none}
+</style>
+<footer>
+<button id="nx" aria-label="الصفحة التالية">→ التالية</button>
+<button id="zm">🔍 تكبير الصفحة</button>
+<button id="pv" aria-label="الصفحة السابقة">السابقة ←</button>
+</footer>
+<div id="zoom" role="dialog" aria-label="تكبير الصفحة"><div class="bar"><button id="zx">✕ إغلاق</button><button id="zz">تكبير أكثر</button></div><div class="sc"><img id="zi" alt=""></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+{
+const N=88,ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const src=i=>'p-'+String(i).padStart(2,'0')+'.jpg';
+const S=[["الغلاف",1,"#f59e0b"],["المقدمة",2,"#db2777"],["المحتويات",3,"#6d28d9"],["التخطيط والتنظيم",4,"#1f6f8b"],["الاجتماعات",29,"#a07a2c"],["الإشراف الصفي",38,"#7a2e3a"],["الإنماء المهني",42,"#2e7d5b"],["المبادرات",51,"#4a4e9c"],["المتابعة",56,"#b5603a"],["الاختبارات التشخيصية",65,"#2c6e9e"],["تحليل النتائج",72,"#6b4f8a"]];
+const secs=document.getElementById('secs');
+secs.innerHTML=S.map(s=>`<button data-p="${s[1]}"><i style="background:${s[2]}"></i>${s[0]}</button>`).join('');
+const cnt=document.getElementById('cnt');
+let pf=null,cur=1;
+const show=p=>{cur=p;cnt.textContent='صفحة '+ar(p)+' من '+ar(N)};
+const urls=[];for(let i=N;i>=1;i--)urls.push(src(i)); // reversed for right-to-left
+function fallback(){
+  const f=document.getElementById('fallback');f.style.display='flex';document.getElementById('load').remove();
+  f.innerHTML=Array.from({length:N},(_,i)=>`<img loading="lazy" id="f${i+1}" src="${src(i+1)}" alt="صفحة ${i+1}">`).join('');
+  const go=p=>{p=Math.max(1,Math.min(N,p));document.getElementById('f'+p).scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});show(p)};
+  window.goPage=go;show(1);
+}
+function size(){const h=Math.max(320,window.innerHeight-190),w=Math.round(h*595/842);return[w,h]}
+try{
+  if(!window.St)throw 0;
+  const [w,h]=size();
+  pf=new St.PageFlip(document.getElementById('book'),{width:w,height:h,size:'fixed',showCover:true,maxShadowOpacity:.4,mobileScrollSupport:false,usePortrait:true,startPage:N-1,flippingTime:700});
+  pf.loadFromImages(urls);
+  setTimeout(()=>{if(document.getElementById('load')){try{pf.destroy()}catch(e){}pf=null;document.getElementById('book').remove();fallback()}},12000);
+  pf.on('init',()=>{document.getElementById('load').remove();pf.turnToPage(N-1);show(1)});
+  pf.on('flip',e=>show(N-e.data));
+  window.goPage=p=>{p=Math.max(1,Math.min(N,p));pf.flip(N-p);show(p)};
+}catch(e){fallback()}
+document.getElementById('nx').onclick=()=>pf?pf.flipPrev():goPage(cur+1);
+document.getElementById('pv').onclick=()=>pf?pf.flipNext():goPage(cur-1);
+secs.onclick=e=>{const b=e.target.closest('button');if(b)goPage(+b.dataset.p)};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')document.getElementById('nx').click();if(e.key==='ArrowRight')document.getElementById('pv').click();if(e.key==='Escape')zx.click()});
+const zoom=document.getElementById('zoom'),zi=document.getElementById('zi'),zx=document.getElementById('zx');
+document.getElementById('zm').onclick=()=>{zi.src=src(cur);zi.alt='صفحة '+cur;zoom.classList.remove('big');zoom.style.display='flex'};
+zx.onclick=()=>zoom.style.display='none';
+document.getElementById('zz').onclick=()=>zoom.classList.toggle('big');
+}
+</script>
+</body>
+</html>
